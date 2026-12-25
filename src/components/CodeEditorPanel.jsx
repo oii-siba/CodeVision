@@ -87,9 +87,9 @@ export default function CodeEditorPanel({
   return (
     <div className="card-premium flex flex-col rounded-3xl bg-white/95 p-4 dark:border-slate-800 dark:bg-slate-900">
       {/* Header */}
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7C3AED] dark:bg-purple-500/20">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7C3AED] dark:bg-purple-500/20">
             <Code2 className="h-4 w-4" />
           </div>
           <h2 className="font-display text-[15px] font-bold text-[#101828] dark:text-white">
@@ -97,19 +97,20 @@ export default function CodeEditorPanel({
           </h2>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={handlePasteClipboard}
             title="Paste from Clipboard"
-            className="flex items-center gap-1 rounded-xl border border-[#E5E7F5] bg-[#F8F9FC] px-2.5 py-1 text-xs font-medium text-[#344054] transition-colors hover:border-[#7C3AED]/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            aria-label="Paste from Clipboard"
+            className="flex shrink-0 items-center gap-1 rounded-xl border border-[#E5E7F5] bg-[#F8F9FC] px-2 py-1 text-xs font-medium text-[#344054] transition-colors hover:border-[#7C3AED]/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
             <ClipboardPaste className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             onClick={onClear}
-            className="flex items-center gap-1 rounded-xl border border-[#E5E7F5] bg-[#F8F9FC] px-2.5 py-1 text-xs font-medium text-[#344054] transition-colors hover:border-rose-300 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            className="flex shrink-0 items-center gap-1 rounded-xl border border-[#E5E7F5] bg-[#F8F9FC] px-2 py-1 text-xs font-medium text-[#344054] transition-colors hover:border-rose-300 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>{t.clear}</span>
@@ -117,7 +118,7 @@ export default function CodeEditorPanel({
           <button
             type="button"
             onClick={onOpenLoadModal}
-            className="flex items-center gap-1 rounded-xl border border-[#E6E8F6] bg-[#F7F8FC] px-2.5 py-1 text-xs font-medium text-[#344054] transition-colors hover:border-[#7C3AED]/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            className="flex shrink-0 items-center gap-1 rounded-xl border border-[#E6E8F6] bg-[#F7F8FC] px-2 py-1 text-xs font-medium text-[#344054] transition-colors hover:border-[#7C3AED]/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
             <FolderOpen className="h-3.5 w-3.5" />
             <span>Open</span>
@@ -126,10 +127,10 @@ export default function CodeEditorPanel({
             type="button"
             onClick={handleSaveFile}
             title="Save code file"
-            className="flex items-center gap-1 rounded-xl border border-[#E6E8F6] bg-[#F7F8FC] px-2.5 py-1 text-xs font-medium text-[#344054] transition-colors hover:border-[#7C3AED]/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            className="flex shrink-0 items-center gap-1 rounded-xl border border-[#E6E8F6] bg-[#F7F8FC] px-2 py-1 text-xs font-medium text-[#344054] transition-colors hover:border-[#7C3AED]/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
           >
             <Save className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Save</span>
+            <span>Save</span>
           </button>
         </div>
       </div>

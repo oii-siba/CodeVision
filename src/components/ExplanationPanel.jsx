@@ -70,9 +70,9 @@ export default function ExplanationPanel({
   return (
     <div className="card-premium flex h-full flex-col rounded-3xl bg-white/95 p-4 dark:border-slate-800 dark:bg-slate-900">
       {/* Header */}
-      <div className="mb-3.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFF3E6] text-[#FF7A00] dark:bg-orange-500/20">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FFF3E6] text-[#FF7A00] dark:bg-orange-500/20">
             <Lightbulb className="h-4 w-4" />
           </div>
           <h2 className="font-display text-[15px] font-bold text-[#101828] dark:text-white">
@@ -80,7 +80,7 @@ export default function ExplanationPanel({
           </h2>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={onOpenFullGuide}
