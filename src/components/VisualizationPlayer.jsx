@@ -113,18 +113,18 @@ export default function VisualizationPlayer({
   return (
     <div
       ref={containerRef}
-      className="card-premium flex flex-col rounded-3xl bg-white/95 p-3.5 dark:border-slate-800 dark:bg-slate-900"
+      className="card-premium flex flex-col rounded-3xl bg-white/95 p-3.5 dark:border-[#303B50] dark:bg-[#172033]"
     >
       {/* Top Toolbar */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1 rounded-2xl bg-[#F7F8FC] p-1 dark:bg-slate-800">
+        <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-[#F7F8FC] p-1 dark:border dark:border-[#303B50] dark:bg-[#202A3D]">
           <button
             type="button"
             onClick={() => onChangeViewMode('auto')}
             className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
               viewMode === 'auto'
                 ? 'btn-primary-gradient text-white'
-                : 'text-[#475467] hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-white'
+                : 'text-[#475467] hover:text-[#0F172A] dark:text-[#A1AEC2] dark:hover:text-[#F1F5F9]'
             }`}
           >
             <Film className="h-3.5 w-3.5" />
@@ -136,7 +136,7 @@ export default function VisualizationPlayer({
             className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
               viewMode === '3d'
                 ? 'btn-primary-gradient text-white'
-                : 'text-[#475467] hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-white'
+                : 'text-[#475467] hover:text-[#0F172A] dark:text-[#A1AEC2] dark:hover:text-[#F1F5F9]'
             }`}
           >
             <Box className="h-3.5 w-3.5" />
@@ -148,7 +148,7 @@ export default function VisualizationPlayer({
             className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
               viewMode === '2d'
                 ? 'btn-primary-gradient text-white'
-                : 'text-[#475467] hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-white'
+                : 'text-[#475467] hover:text-[#0F172A] dark:text-[#A1AEC2] dark:hover:text-[#F1F5F9]'
             }`}
           >
             <Monitor className="h-3.5 w-3.5" />
@@ -160,7 +160,7 @@ export default function VisualizationPlayer({
             className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
               viewMode === 'flow'
                 ? 'btn-primary-gradient text-white'
-                : 'text-[#475467] hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-white'
+                : 'text-[#475467] hover:text-[#0F172A] dark:text-[#A1AEC2] dark:hover:text-[#F1F5F9]'
             }`}
           >
             <GitBranch className="h-3.5 w-3.5" />
@@ -176,8 +176,8 @@ export default function VisualizationPlayer({
               title="Lesson Introduction"
               className={`flex items-center gap-1 rounded-xl border px-2 py-1 text-xs font-semibold transition-colors ${
                 introActive
-                  ? 'border-[#7C3AED] bg-[#F3EEFF] text-[#7C3AED]'
-                  : 'border-[#E5E7F5] bg-[#F8F9FC] text-[#344054] hover:border-[#7C3AED]/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                  ? 'border-[#7C3AED] bg-[#F3EEFF] text-[#7C3AED] dark:bg-[#202A3D] dark:text-[#C4B5FD]'
+                  : 'border-[#E5E7F5] bg-[#F8F9FC] text-[#344054] hover:border-[#7C3AED]/40 dark:border-[#303B50] dark:bg-[#202A3D] dark:text-[#F1F5F9]'
               }`}
             >
               <GraduationCap className="h-3.5 w-3.5" />
@@ -188,7 +188,7 @@ export default function VisualizationPlayer({
             value={qualityMode}
             onChange={(e) => onChangeQualityMode(e.target.value)}
             aria-label="Visualization Quality Mode"
-            className="rounded-xl border border-[#E5E7F5] bg-[#F8F9FC] px-2 py-1 text-xs font-semibold text-[#101828] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            className="rounded-xl border border-[#E5E7F5] bg-[#F8F9FC] px-2 py-1 text-xs font-semibold text-[#101828] focus:outline-none dark:border-[#303B50] dark:bg-[#202A3D] dark:text-[#F1F5F9]"
           >
             <option value="beginner">Beginner</option>
             <option value="intermediate">Intermediate</option>
@@ -201,8 +201,8 @@ export default function VisualizationPlayer({
             title={isRecording ? 'Cancel Export' : 'Export 1080p Narrated Video'}
             className={`flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-semibold transition-colors ${
               isRecording
-                ? 'border-rose-400 bg-rose-50 text-rose-600'
-                : 'border-[#E5E7F5] bg-[#F8F9FC] text-[#344054] hover:border-[#7C3AED]/40 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                ? 'border-rose-400 bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-300'
+                : 'border-[#E5E7F5] bg-[#F8F9FC] text-[#344054] hover:border-[#7C3AED]/40 disabled:opacity-40 dark:border-[#303B50] dark:bg-[#202A3D] dark:text-[#F1F5F9]'
             }`}
           >
             <Download className="h-3.5 w-3.5" />
@@ -218,7 +218,7 @@ export default function VisualizationPlayer({
             type="button"
             onClick={toggleFullscreen}
             title="Fullscreen"
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#E5E7F5] bg-[#F8F9FC] text-[#344054] transition-colors hover:border-[#7C3AED]/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#E5E7F5] bg-[#F8F9FC] text-[#344054] transition-colors hover:border-[#7C3AED]/40 dark:border-[#303B50] dark:bg-[#202A3D] dark:text-[#F1F5F9]"
           >
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </button>

@@ -17,7 +17,7 @@ const LEGAL_LINKS = [
 
 export default function Footer({ onNavigate }) {
   return (
-    <footer className="mt-16 border-t border-[#E5E7F5] bg-white/95 backdrop-blur-sm">
+    <footer className="mt-16 border-t border-[#E5E7F5] bg-white/95 backdrop-blur-sm dark:border-[#303B50] dark:bg-[#0F172A]/95">
       {/* Subtle top gradient hairline */}
       <div className="h-[2px] w-full bg-gradient-to-r from-[#FF7A00]/40 via-[#EC4899]/35 to-[#7C3AED]/40" />
 
@@ -32,14 +32,14 @@ export default function Footer({ onNavigate }) {
             >
               <CodeVisionLogo />
             </button>
-            <p className="text-sm text-[#475467] leading-relaxed max-w-sm">
+            <p className="text-sm text-[#475467] leading-relaxed max-w-sm dark:text-[#A1AEC2]">
               Interactive programming visualization studio. Trace code execution step by step, explore live memory states, and learn with synchronized multilingual narration.
             </p>
           </div>
 
           {/* Quick Links */}
           <div className="md:col-span-4 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#101828]">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#101828] dark:text-[#F1F5F9]">
               Quick Links
             </h3>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-2">
@@ -48,7 +48,7 @@ export default function Footer({ onNavigate }) {
                   <button
                     type="button"
                     onClick={() => onNavigate(link.id)}
-                    className="text-sm font-medium text-[#475467] hover:text-[#7C3AED] transition-colors cursor-pointer"
+                    className="text-sm font-medium text-[#475467] hover:text-[#7C3AED] transition-colors cursor-pointer dark:text-[#A1AEC2] dark:hover:text-[#F1F5F9]"
                   >
                     {link.label}
                   </button>
@@ -59,7 +59,7 @@ export default function Footer({ onNavigate }) {
 
           {/* Legal Links */}
           <div className="md:col-span-3 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#101828]">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#101828] dark:text-[#F1F5F9]">
               Legal
             </h3>
             <ul className="space-y-2">
@@ -68,7 +68,7 @@ export default function Footer({ onNavigate }) {
                   <button
                     type="button"
                     onClick={() => onNavigate(link.id)}
-                    className="text-sm font-medium text-[#475467] hover:text-[#FF7A00] transition-colors cursor-pointer"
+                    className="text-sm font-medium text-[#475467] hover:text-[#FF7A00] transition-colors cursor-pointer dark:text-[#A1AEC2] dark:hover:text-[#FF7A00]"
                   >
                     {link.label}
                   </button>
@@ -79,9 +79,9 @@ export default function Footer({ onNavigate }) {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-10 pt-6 border-t border-[#ECEEF7] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-[13px] text-[#667085]">
+        <div className="mt-10 pt-6 border-t border-[#ECEEF7] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-[13px] text-[#667085] dark:border-[#303B50] dark:text-[#A1AEC2]">
           <p>© 2026 CodeVision. All rights reserved.</p>
-          <p className="font-medium text-[#475467]">
+          <p className="font-medium text-[#475467] dark:text-[#A1AEC2]">
             Made with <span aria-label="love">❤️</span> by{' '}
             <a
               href="https://github.com/oii-siba"

@@ -68,14 +68,14 @@ export default function ExplanationPanel({
   const coverage = useMemo(() => analyzeSourceCoverage(code, trace, expLang), [code, trace, expLang]);
 
   return (
-    <div className="card-premium flex h-full flex-col rounded-3xl bg-white/95 p-4 dark:border-slate-800 dark:bg-slate-900">
+    <div className="card-premium flex h-full flex-col rounded-3xl bg-white/95 p-4 dark:border-[#303B50] dark:bg-[#172033]">
       {/* Header */}
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex shrink-0 items-center gap-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FFF3E6] text-[#FF7A00] dark:bg-orange-500/20">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FFF3E6] text-[#FF7A00] dark:bg-[#202A3D]">
             <Lightbulb className="h-4 w-4" />
           </div>
-          <h2 className="font-display text-[15px] font-bold text-[#101828] dark:text-white">
+          <h2 className="font-display text-[15px] font-bold text-[#101828] dark:text-[#F1F5F9]">
             {t.explanation}
           </h2>
         </div>
@@ -210,14 +210,14 @@ export default function ExplanationPanel({
       )}
 
       {/* Steps vs Line Coverage Switcher */}
-      <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FC] p-1 dark:bg-slate-800">
+      <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FC] p-1 dark:border dark:border-[#303B50] dark:bg-[#202A3D]">
         <button
           type="button"
           onClick={() => setPanelTab('steps')}
           className={`flex-1 rounded-lg py-1 text-[11px] font-bold transition-all ${
             panelTab === 'steps'
-              ? 'bg-white text-[#101828] shadow-sm dark:bg-slate-900 dark:text-white'
-              : 'text-[#667085] dark:text-slate-400'
+              ? 'bg-white text-[#101828] shadow-sm dark:bg-[#172033] dark:text-[#F1F5F9]'
+              : 'text-[#667085] dark:text-[#A1AEC2]'
           }`}
         >
           Steps ({steps.length})
@@ -227,8 +227,8 @@ export default function ExplanationPanel({
           onClick={() => setPanelTab('coverage')}
           className={`flex flex-1 items-center justify-center gap-1 rounded-lg py-1 text-[11px] font-bold transition-all ${
             panelTab === 'coverage'
-              ? 'bg-white text-[#101828] shadow-sm dark:bg-slate-900 dark:text-white'
-              : 'text-[#667085] dark:text-slate-400'
+              ? 'bg-white text-[#101828] shadow-sm dark:bg-[#172033] dark:text-[#F1F5F9]'
+              : 'text-[#667085] dark:text-[#A1AEC2]'
           }`}
         >
           <ListChecks className="h-3 w-3" />
@@ -293,8 +293,8 @@ export default function ExplanationPanel({
                 animate={{ scale: isActive ? 1 : 0.99 }}
                 className={`group relative flex w-full gap-3 rounded-2xl border p-3 text-left transition-all ${
                   isActive
-                    ? 'border-[#7C3AED]/45 bg-[#F8F6FF] shadow-soft dark:border-purple-500/50 dark:bg-purple-500/10'
-                    : 'border-[#E5E7F5]/80 bg-white hover:border-[#7C3AED]/25 hover:bg-[#F8F9FC] dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/70'
+                    ? 'border-[#7C3AED]/45 bg-[#F8F6FF] shadow-soft dark:border-[#FF7A00]/60 dark:bg-[#202A3D]'
+                    : 'border-[#E5E7F5]/80 bg-white hover:border-[#7C3AED]/25 hover:bg-[#F8F9FC] dark:border-[#303B50] dark:bg-[#1C2333] dark:hover:border-[#475569] dark:hover:bg-[#202A3D]'
                 }`}
               >
                 {/* Step Number Badge */}
@@ -310,16 +310,16 @@ export default function ExplanationPanel({
 
                 {/* Step Content */}
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold leading-snug text-[#101828] dark:text-white">
+                  <p className="text-[13.5px] font-semibold leading-relaxed text-[#101828] dark:text-[#F1F5F9]">
                     {step.aiTitle || loc.title}
                   </p>
                   {step.aiDetail && (
-                    <p className="mt-1 text-[11.5px] leading-relaxed text-[#475467] dark:text-slate-300">
+                    <p className="mt-1 text-[12px] leading-relaxed text-[#475467] dark:text-[#A1AEC2]">
                       {step.aiDetail}
                     </p>
                   )}
 
-                  <div className="mt-1.5 inline-block rounded-lg bg-[#F1F5F9] px-2 py-0.5 font-mono text-[11.5px] font-medium text-[#334155] dark:bg-slate-800 dark:text-slate-300">
+                  <div className="mt-1.5 inline-block rounded-lg bg-[#F1F5F9] px-2 py-0.5 font-mono text-[11.5px] font-medium text-[#334155] dark:bg-[#172033] dark:border dark:border-[#303B50] dark:text-[#F1F5F9]">
                     {step.codeLine}
                   </div>
 
@@ -351,14 +351,14 @@ export default function ExplanationPanel({
       </div>
       )}
       {/* Pro Tip Rocket Card */}
-      <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-[#E6E8F6] bg-gradient-to-r from-[#FFF8F1] via-[#F9F7FF] to-[#F3EEFF] p-3 dark:border-purple-500/30 dark:from-slate-800 dark:to-purple-950/40">
+      <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-[#E6E8F6] bg-gradient-to-r from-[#FFF8F1] via-[#F9F7FF] to-[#F3EEFF] p-3 dark:border-[#303B50] dark:bg-none dark:bg-[#202A3D]">
         <div className="flex items-start gap-2.5">
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FF7A00] to-[#F59E0B] text-white shadow-sm">
             <Star className="h-3.5 w-3.5 fill-current" />
           </div>
           <div className="leading-snug">
-            <div className="text-[11.5px] font-bold text-[#0F172A] dark:text-white">Pro Tip</div>
-            <p className="text-[11px] text-[#475467] dark:text-slate-300">
+            <div className="text-[11.5px] font-bold text-[#0F172A] dark:text-[#F1F5F9]">Pro Tip</div>
+            <p className="text-[11px] text-[#475467] dark:text-[#A1AEC2]">
               Try different examples to explore more concepts!
             </p>
           </div>

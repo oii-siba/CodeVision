@@ -76,11 +76,11 @@ export default function VideoTutorialStage({
   return (
     <div
       ref={stageRef}
-      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#FFFFFF] via-[#F8F9FC] to-[#F3EEFF]/60 p-3.5 text-[#101828] dark:from-[#0B1120] dark:via-[#131C33] dark:to-[#1B1642] dark:text-white sm:p-4"
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#FFFFFF] via-[#F8F9FC] to-[#F3EEFF]/60 p-3.5 text-[#101828] dark:bg-none dark:bg-[#172033] dark:text-[#F1F5F9] sm:p-4"
     >
       {/* Top Studio Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 rounded-full border border-[#E5E7F5] bg-white px-3 py-1 text-[11px] font-bold text-[#101828] shadow-sm dark:border-white/15 dark:bg-white/10 dark:text-sky-200">
+        <div className="flex items-center gap-2 rounded-full border border-[#E5E7F5] bg-white px-3 py-1 text-[11px] font-bold text-[#101828] shadow-sm dark:border-[#303B50] dark:bg-[#202A3D] dark:text-[#F1F5F9]">
           <span className="h-2 w-2 rounded-full bg-[#FF7A00]" />
           <span>
             Step {(step?.stepIndex ?? 0) + 1}/{totalSteps}: {step?.aiTitle || localized.visualEvent || 'Execution'}
@@ -130,7 +130,7 @@ export default function VideoTutorialStage({
       {/* Main Split Stage: Live Code Spotlight (Left) + Specialized Visualizers (Right) */}
       <div className="my-2 grid flex-1 grid-cols-1 gap-3 overflow-hidden sm:grid-cols-12">
         {/* Live Code Spotlight */}
-        <div className="hidden overflow-y-auto rounded-2xl border border-[#E5E7F5] bg-white p-2.5 font-mono text-[11px] shadow-soft dark:border-white/10 dark:bg-slate-950/75 sm:col-span-5 sm:block">
+        <div className="hidden overflow-y-auto rounded-2xl border border-[#E5E7F5] bg-white p-2.5 font-mono text-[11px] shadow-soft dark:border-[#303B50] dark:bg-[#1C2333] sm:col-span-5 sm:block">
           {codeLines.map((lineText, idx) => {
             const lineNum = idx + 1;
             const isActive = step?.lineNumber === lineNum;
@@ -139,8 +139,8 @@ export default function VideoTutorialStage({
                 key={lineNum}
                 className={`flex items-center gap-2 rounded-lg px-2 py-0.5 transition-colors ${
                   isActive
-                    ? 'cv-video-line-active bg-gradient-to-r from-[#FFF3E6] to-[#F3EEFF] font-bold text-[#101828] ring-1 ring-[#FF7A00]/50 dark:from-[#FF7A00]/30 dark:to-[#7C3AED]/25 dark:text-white'
-                    : 'text-[#667085] opacity-70 dark:text-slate-400'
+                    ? 'cv-video-line-active bg-gradient-to-r from-[#FFF3E6] to-[#F3EEFF] font-bold text-[#101828] ring-1 ring-[#FF7A00]/50 dark:bg-none dark:bg-[#202A3D] dark:text-[#F1F5F9] dark:ring-[#FF7A00]/60'
+                    : 'text-[#667085] opacity-75 dark:text-[#A1AEC2]'
                 }`}
               >
                 <span className="w-4 shrink-0 text-right text-[10px] opacity-60">{lineNum}</span>
@@ -152,7 +152,7 @@ export default function VideoTutorialStage({
         </div>
 
         {/* Specialized Visualizers Stage */}
-        <div className="flex flex-col items-center justify-center gap-2.5 overflow-y-auto rounded-2xl border border-[#E5E7F5] bg-white/90 p-3 shadow-soft dark:border-white/10 dark:bg-white/[0.03] sm:col-span-7">
+        <div className="flex flex-col items-center justify-center gap-2.5 overflow-y-auto rounded-2xl border border-[#E5E7F5] bg-white/90 p-3 shadow-soft dark:border-[#303B50] dark:bg-[#202A3D] sm:col-span-7">
           <LoopHierarchyVisualizer loopStack={step?.loopStack} step={step} />
           <RecursionStackVisualizer
             stackFrames={scene.stackFrames}
@@ -239,7 +239,7 @@ export default function VideoTutorialStage({
       <div className="mb-10 flex items-center justify-between gap-2">
         <div
           ref={outputRef}
-          className="flex items-center gap-2 rounded-xl border border-[#E5E7F5] bg-white px-3 py-1 font-mono text-[11px] font-semibold text-emerald-700 shadow-sm dark:border-white/10 dark:bg-slate-950/75 dark:text-emerald-300"
+          className="flex items-center gap-2 rounded-xl border border-[#E5E7F5] bg-white px-3 py-1 font-mono text-[11px] font-semibold text-emerald-700 shadow-sm dark:border-[#303B50] dark:bg-[#1C2333] dark:text-emerald-300"
         >
           <Terminal className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
           <span>Output: {step?.output || '—'}</span>

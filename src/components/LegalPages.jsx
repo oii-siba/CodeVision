@@ -3,14 +3,14 @@ import { ArrowLeft, ShieldCheck, FileText, Lock, AlertTriangle } from 'lucide-re
 
 function LegalSection({ number, title, children }) {
   return (
-    <section className="space-y-2.5 pt-6 first:pt-0 border-t border-[#ECEEF7] first:border-t-0">
-      <h2 className="text-[17px] sm:text-[18px] font-bold text-[#101828] flex items-baseline gap-2.5">
-        <span className="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#F3F0FF] text-[#7C3AED] border border-[#E4DDFF] shrink-0">
+    <section className="space-y-2.5 pt-6 first:pt-0 border-t border-[#ECEEF7] first:border-t-0 dark:border-[#303B50]">
+      <h2 className="text-[17px] sm:text-[18px] font-bold text-[#101828] flex items-baseline gap-2.5 dark:text-[#F1F5F9]">
+        <span className="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#F3F0FF] text-[#7C3AED] border border-[#E4DDFF] shrink-0 dark:bg-[#202A3D] dark:text-[#C4B5FD] dark:border-[#303B50]">
           {String(number).padStart(2, '0')}
         </span>
         <span>{title}</span>
       </h2>
-      <div className="text-[14.5px] leading-relaxed text-[#475467] space-y-2.5 pl-0 sm:pl-10">
+      <div className="text-[14.5px] leading-relaxed text-[#475467] space-y-2.5 pl-0 sm:pl-10 dark:text-[#A1AEC2]">
         {children}
       </div>
     </section>
@@ -23,28 +23,28 @@ function LegalLayout({ badge, icon: Icon, title, subtitle, lastUpdated, onBack, 
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#475467] bg-white border border-[#E5E7F5] hover:border-[#7C3AED]/40 hover:text-[#7C3AED] shadow-xs transition-all cursor-pointer mb-6"
+        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#475467] bg-white border border-[#E5E7F5] hover:border-[#7C3AED]/40 hover:text-[#7C3AED] shadow-xs transition-all cursor-pointer mb-6 dark:bg-[#172033] dark:border-[#303B50] dark:text-[#F1F5F9] dark:hover:border-[#475569]"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         Back to CodeVision
       </button>
 
-      <div className="card-premium rounded-3xl bg-white border border-[#E5E7F5] shadow-[0_12px_36px_-14px_rgba(16,24,40,0.08)] overflow-hidden">
+      <div className="card-premium rounded-3xl bg-white border border-[#E5E7F5] shadow-[0_12px_36px_-14px_rgba(16,24,40,0.08)] overflow-hidden dark:bg-[#172033] dark:border-[#303B50]">
         {/* Header Banner */}
-        <div className="px-6 sm:px-10 py-8 bg-gradient-to-br from-[#FBF9FF] via-white to-[#FFF7F1] border-b border-[#ECEEF7]">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E5E7F5] text-xs font-semibold text-[#7C3AED] mb-4 shadow-2xs">
+        <div className="px-6 sm:px-10 py-8 bg-gradient-to-br from-[#FBF9FF] via-white to-[#FFF7F1] border-b border-[#ECEEF7] dark:bg-none dark:bg-[#202A3D] dark:border-[#303B50]">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E5E7F5] text-xs font-semibold text-[#7C3AED] mb-4 shadow-2xs dark:bg-[#172033] dark:border-[#303B50] dark:text-[#C4B5FD]">
             <Icon className="w-3.5 h-3.5 text-[#FF7A00]" />
             <span>{badge}</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#101828]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#101828] dark:text-[#F1F5F9]">
             {title}
           </h1>
-          <p className="mt-2 text-sm sm:text-[15px] text-[#475467] max-w-2xl leading-relaxed">
+          <p className="mt-2 text-sm sm:text-[15px] text-[#475467] max-w-2xl leading-relaxed dark:text-[#A1AEC2]">
             {subtitle}
           </p>
-          <div className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-[#667085] bg-white/90 px-3 py-1.5 rounded-lg border border-[#ECEEF7]">
+          <div className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-[#667085] bg-white/90 px-3 py-1.5 rounded-lg border border-[#ECEEF7] dark:bg-[#172033] dark:border-[#303B50] dark:text-[#A1AEC2]">
             <span>Last Updated:</span>
-            <span className="font-semibold text-[#101828]">{lastUpdated}</span>
+            <span className="font-semibold text-[#101828] dark:text-[#F1F5F9]">{lastUpdated}</span>
           </div>
         </div>
 

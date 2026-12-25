@@ -34,15 +34,15 @@ export default function HeroSection() {
           transition={{ duration: 0.35 }}
           className="lg:col-span-5"
         >
-          <h1 className="font-display text-3xl font-extrabold leading-[1.1] tracking-tight text-[#0F172A] sm:text-4xl xl:text-[42px] dark:text-white">
+          <h1 className="font-display text-3xl font-extrabold leading-[1.1] tracking-tight text-[#0F172A] sm:text-4xl xl:text-[42px] dark:text-[#F1F5F9]">
             Visualize Code
             <span className="block">
               with{' '}
               <span className="gradient-brand-text">3D Animation</span>
             </span>
           </h1>
-          <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#475467] sm:text-[15px] dark:text-slate-300">
-            Paste your code, <strong className="font-semibold text-[#0F172A] dark:text-white">watch it work</strong>, and understand it with beautiful 3D visualization!
+          <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#475467] sm:text-[15px] dark:text-[#A1AEC2]">
+            Paste your code, <strong className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">watch it work</strong>, and understand it with beautiful 3D visualization!
           </p>
           <svg
             width="138"
@@ -79,24 +79,24 @@ export default function HeroSection() {
             return (
               <div
                 key={badge.title}
-                className="card-premium flex items-center justify-between gap-3 rounded-2xl bg-white/95 px-4 py-2.5 hover:-translate-y-0.5 dark:border-slate-800 dark:bg-slate-900/90"
+                className="card-premium flex items-center justify-between gap-3 rounded-2xl bg-white/95 px-4 py-2.5 hover:-translate-y-0.5 dark:border-[#303B50] dark:bg-[#172033] dark:hover:border-[#475569]"
               >
                 <div className="flex items-center gap-3">
                   <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-sm ${badge.iconBg}`}>
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="leading-snug">
-                    <div className="text-xs font-bold text-[#0F172A] dark:text-white">
+                    <div className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                       {badge.title}
                     </div>
                     {badge.subtitle && (
-                      <div className="text-[11px] font-medium text-[#475467] dark:text-slate-400">
+                      <div className="text-[11px] font-medium text-[#475467] dark:text-[#A1AEC2]">
                         {badge.subtitle}
                       </div>
                     )}
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-[#98A2B3]" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-[#98A2B3] dark:text-[#A1AEC2]" />
               </div>
             );
           })}

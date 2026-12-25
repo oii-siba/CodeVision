@@ -60,7 +60,13 @@ export default function App() {
   const [activePage, setActivePage] = useState(() =>
     typeof window !== 'undefined' ? getPageFromPathname(window.location.pathname) : 'home'
   );
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && localStorage.getItem('codevision_theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
   const [user, setUser] = useState(null);
 
   const navigateTo = useCallback((pageId) => {
@@ -170,6 +176,11 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
+    try {
+      localStorage.setItem('codevision_theme', darkMode ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
   }, [darkMode]);
 
   useEffect(() => {
@@ -446,7 +457,7 @@ export default function App() {
 
           {/* Mobile Tab Switcher */}
           <div className="mx-auto mb-3 max-w-[1440px] px-4 lg:hidden">
-            <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#E5E7F5] bg-white p-1 shadow-soft dark:border-slate-800 dark:bg-slate-900">
+            <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#E5E7F5] bg-white p-1 shadow-soft dark:border-[#303B50] dark:bg-[#172033]">
               {[
                 { id: 'code', label: 'Code', icon: Code2 },
                 { id: 'visualize', label: 'Visualize', icon: PlayCircle },
@@ -460,7 +471,7 @@ export default function App() {
                     type="button"
                     onClick={() => setMobileTab(tab.id)}
                     className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition-all ${
-                      active ? 'gradient-brand text-white shadow-sm' : 'text-[#475467] dark:text-slate-300'
+                      active ? 'gradient-brand text-white shadow-sm' : 'text-[#475467] dark:text-[#A1AEC2]'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
