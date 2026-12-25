@@ -16,24 +16,52 @@ import {
 } from 'firebase/auth';
 
 const firebaseConfig = {
-  apiKey: 'AIzaSyCdN6aKMTFRV9TI5kSeohxnRv7GNK2FEPY',
-  authDomain: 'codevision-e63f7.firebaseapp.com',
-  projectId: 'codevision-e63f7',
-  storageBucket: 'codevision-e63f7.firebasestorage.app',
-  messagingSenderId: '863681572061',
-  appId: '1:863681572061:web:90e22d7070f129a0467f34',
-  measurementId: 'G-MMKE7TVT76',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const googleProvider = new GoogleAuthProvider();
+const REQUIRED_FIREBASE_ENV = [
+  ['VITE_FIREBASE_API_KEY', firebaseConfig.apiKey],
+  ['VITE_FIREBASE_AUTH_DOMAIN', firebaseConfig.authDomain],
+  ['VITE_FIREBASE_PROJECT_ID', firebaseConfig.projectId],
+  ['VITE_FIREBASE_APP_ID', firebaseConfig.appId],
+];
 
-isSupported()
-  .then((ok) => {
-    if (ok) getAnalytics(app);
-  })
-  .catch(() => {});
+const missingFirebaseEnv = REQUIRED_FIREBASE_ENV.filter(([, val]) => !val).map(([key]) => key);
+
+let app = null;
+let auth = null;
+let googleProvider = null;
+
+if (missingFirebaseEnv.length > 0) {
+  console.error(
+    `[CodeVision] Firebase configuration incomplete. Missing environment variable(s): ${missingFirebaseEnv.join(', ')}. Check your .env file.`
+  );
+} else {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  googleProvider = new GoogleAuthProvider();
+
+  isSupported()
+    .then((ok) => {
+      if (ok) getAnalytics(app);
+    })
+    .catch(() => {});
+}
+
+function assertFirebaseAuth() {
+  if (!auth) {
+    throw new Error(
+      `Firebase Authentication is not configured. Missing environment variable(s): ${missingFirebaseEnv.join(', ')}.`
+    );
+  }
+  return auth;
+}
 
 function formatFirebaseUser(fbUser) {
   if (!fbUser) return null;
@@ -46,24 +74,31 @@ function formatFirebaseUser(fbUser) {
 }
 
 export function subscribeAuthState(callback) {
+  if (!auth) {
+    callback(null);
+    return () => {};
+  }
   return onAuthStateChanged(auth, (fbUser) => {
     callback(formatFirebaseUser(fbUser));
   });
 }
 
 export async function signInWithGoogle() {
-  const cred = await signInWithPopup(auth, googleProvider);
+  const activeAuth = assertFirebaseAuth();
+  const cred = await signInWithPopup(activeAuth, googleProvider);
   return formatFirebaseUser(cred.user);
 }
 
 export async function signInWithEmail(email, password, rememberMe = true) {
-  await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
-  const cred = await signInWithEmailAndPassword(auth, email, password);
+  const activeAuth = assertFirebaseAuth();
+  await setPersistence(activeAuth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
+  const cred = await signInWithEmailAndPassword(activeAuth, email, password);
   return formatFirebaseUser(cred.user);
 }
 
 export async function signUpWithEmail(name, email, password) {
-  const cred = await createUserWithEmailAndPassword(auth, email, password);
+  const activeAuth = assertFirebaseAuth();
+  const cred = await createUserWithEmailAndPassword(activeAuth, email, password);
   if (name) {
     await updateProfile(cred.user, { displayName: name });
   }
@@ -71,10 +106,12 @@ export async function signUpWithEmail(name, email, password) {
 }
 
 export async function sendPasswordReset(email) {
-  await sendPasswordResetEmail(auth, email);
+  const activeAuth = assertFirebaseAuth();
+  await sendPasswordResetEmail(activeAuth, email);
 }
 
 export async function signOutUser() {
+  if (!auth) return;
   await signOut(auth);
 }
 

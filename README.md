@@ -168,6 +168,14 @@ cp .env.example .env
 GEMINI_API_KEY=your_gemini_api_key_here
 ELEVENLABS_API_KEY=your_elevenlabs_api_key_here
 PORT=3001
+
+VITE_FIREBASE_API_KEY=your_firebase_web_api_key_here
+VITE_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_STORAGE_BUCKET=your_project_id.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
+VITE_FIREBASE_APP_ID=your_firebase_app_id
+VITE_FIREBASE_MEASUREMENT_ID=G-XXXXXXXXXX
 ```
 > **Note:** Never commit `.env` or expose `GEMINI_API_KEY` in frontend code. Local voice narration works automatically via Mithi Tiny without an ElevenLabs key.
 
