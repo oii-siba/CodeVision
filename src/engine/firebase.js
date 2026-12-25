@@ -37,6 +37,7 @@ const missingFirebaseEnv = REQUIRED_FIREBASE_ENV.filter(([, val]) => !val).map((
 let app = null;
 let auth = null;
 let googleProvider = null;
+let persistencePromise = Promise.resolve();
 
 if (missingFirebaseEnv.length > 0) {
   console.error(
@@ -46,6 +47,9 @@ if (missingFirebaseEnv.length > 0) {
   app = initializeApp(firebaseConfig);
   auth = getAuth(app);
   googleProvider = new GoogleAuthProvider();
+  persistencePromise = setPersistence(auth, browserLocalPersistence).catch(() => {
+    // Fallback gracefully in restricted environments (e.g. third-party storage blocked)
+  });
 
   isSupported()
     .then((ok) => {
@@ -78,26 +82,42 @@ export function subscribeAuthState(callback) {
     callback(null);
     return () => {};
   }
-  return onAuthStateChanged(auth, (fbUser) => {
-    callback(formatFirebaseUser(fbUser));
+  let unsub = () => {};
+  let cancelled = false;
+
+  persistencePromise.finally(() => {
+    if (cancelled) return;
+    unsub = onAuthStateChanged(auth, (fbUser) => {
+      callback(formatFirebaseUser(fbUser));
+    });
   });
+
+  return () => {
+    cancelled = true;
+    unsub();
+  };
 }
 
 export async function signInWithGoogle() {
   const activeAuth = assertFirebaseAuth();
+  await persistencePromise;
+  await setPersistence(activeAuth, browserLocalPersistence).catch(() => {});
   const cred = await signInWithPopup(activeAuth, googleProvider);
   return formatFirebaseUser(cred.user);
 }
 
 export async function signInWithEmail(email, password, rememberMe = true) {
   const activeAuth = assertFirebaseAuth();
-  await setPersistence(activeAuth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
+  await persistencePromise;
+  await setPersistence(activeAuth, rememberMe ? browserLocalPersistence : browserSessionPersistence).catch(() => {});
   const cred = await signInWithEmailAndPassword(activeAuth, email, password);
   return formatFirebaseUser(cred.user);
 }
 
 export async function signUpWithEmail(name, email, password) {
   const activeAuth = assertFirebaseAuth();
+  await persistencePromise;
+  await setPersistence(activeAuth, browserLocalPersistence).catch(() => {});
   const cred = await createUserWithEmailAndPassword(activeAuth, email, password);
   if (name) {
     await updateProfile(cred.user, { displayName: name });

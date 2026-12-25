@@ -68,6 +68,7 @@ export default function App() {
     }
   });
   const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
 
   const navigateTo = useCallback((pageId) => {
     const nextPage = PAGE_TO_PATH[pageId] ? pageId : 'home';
@@ -155,8 +156,14 @@ export default function App() {
   useEffect(() => {
     const unsub = engineRef.current.subscribe(setTimelineState);
     const unsubMithi = subscribeMithiProgress(setMithiProgress);
-    const unsubAuth = subscribeAuthState(setUser);
+    const safetyTimer = setTimeout(() => setAuthReady(true), 2500);
+    const unsubAuth = subscribeAuthState((restoredUser) => {
+      clearTimeout(safetyTimer);
+      setUser(restoredUser);
+      setAuthReady(true);
+    });
     return () => {
+      clearTimeout(safetyTimer);
       unsub();
       unsubMithi();
       unsubAuth();
@@ -433,6 +440,41 @@ export default function App() {
   };
 
   const activeStep = trace?.steps?.[currentStepIdx] || trace?.steps?.[0];
+
+  if (!authReady) {
+    return (
+      <div className="soft-ambient-bg flex min-h-screen flex-col items-center justify-center p-6 transition-colors">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#E6E8F6] bg-white shadow-lg dark:border-[#303B50] dark:bg-[#172033]">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="cvSplashGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FF7A00" />
+                  <stop offset="55%" stopColor="#E14B6A" />
+                  <stop offset="100%" stopColor="#7C3AED" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M9 7.5C9 5.5 11.2 4.3 12.9 5.3L33.4 17.8C35.1 18.8 35.1 21.2 33.4 22.2L12.9 34.7C11.2 35.7 9 34.5 9 32.5V7.5Z"
+                fill="url(#cvSplashGrad)"
+              />
+              <path
+                d="M17.5 15.2L14 20L17.5 24.8M22.5 15.2L26 20L22.5 24.8"
+                stroke="white"
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-[#475467] dark:text-[#A1AEC2]">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#7C3AED] border-t-transparent" />
+            <span>Restoring CodeVision session...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="soft-ambient-bg min-h-screen transition-colors">
