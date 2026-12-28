@@ -17,6 +17,7 @@ function classifyTopic(code, trace) {
 
   if (hasHeap && (/\bprev\b/.test(lower) || /->next\s*=\s*prev/.test(lower))) return 'linked_list_reversal';
   if (hasHeap) return 'linked_list_traversal';
+  if (/\bdp\s*\[/.test(lower) || /\bsubset\b/.test(lower) || steps.some((s) => s.operation === 'matrix_alloc')) return 'dynamic_programming';
   if (maxDepth > 1) return 'recursion';
   if (hasArray && /\blow\b/.test(lower) && /\bmid\b/.test(lower) && /\bhigh\b/.test(lower)) return 'binary_search';
   if (hasArray && swaps > 0 && cmps > 0) return 'sorting';
@@ -34,6 +35,61 @@ export function buildLearningIntroduction(code, trace, lang = 'en') {
   const nodeCount = Object.keys(trace.steps[trace.steps.length - 1]?.heap || {}).length;
 
   const catalog = {
+    dynamic_programming: {
+      en: {
+        topicTitle: 'Dynamic Programming (Tabulation)',
+        whatWeLearn: 'Today we will learn how Dynamic Programming solves complex problems by breaking them into smaller subproblems and storing answers in a DP table.',
+        problemStatement: `Instead of recalculating the same subproblems repeatedly, we build a 2D table step by step from the given input to find whether our target (${out}) can be reached.`,
+        planSteps: [
+          'Include required headers and define the input array and target sum.',
+          'Create a 2D DP table where each cell stores true or false for a subproblem.',
+          'Initialize base cases (sum = 0 is always true; 0 items with positive sum is false).',
+          'Fill the table row by row using previous row results until the final answer.',
+        ],
+        mainGoal: `Fill the DP table accurately and produce the final output: ${out}.`,
+        concepts: [
+          { term: 'DP Table', def: 'A 2D array storing answers to smaller subproblems.' },
+          { term: 'Base Case', def: 'Known starting values before the main loops run.' },
+          { term: 'Boolean (bool)', def: 'Stores true or false to indicate whether a sum is possible.' },
+        ],
+        narrationScript: `Today we will learn Dynamic Programming using a 2D table. First we set up our input data and create a table for base cases. Then, row by row, each cell uses earlier answers to build up to the final result ${out}. Let's walk through the entire code line by line!`,
+      },
+      bn: {
+        topicTitle: 'Dynamic Programming (ডাইনামিক প্রোগ্রামিং ও DP টেবিল)',
+        whatWeLearn: 'আজ আমরা শিখব কীভাবে Dynamic Programming ব্যবহার করে একটি বড় সমস্যাকে ছোট ছোট অংশে ভাগ করে একটি 2D টেবিলের মাধ্যমে সমাধান করা হয়।',
+        problemStatement: `একই হিসাব বারবার না করে আমরা প্রদত্ত input ব্যবহার করে ধাপে ধাপে একটি DP টেবিল পূরণ করব এবং দেখব কাঙ্ক্ষিত ফলাফল (${out}) পাওয়া যায় কি না।`,
+        planSteps: [
+          'প্রথমে প্রয়োজনীয় হেডার ও ইনপুট অ্যারে এবং লক্ষ্যমাত্রা নির্ধারণ করব।',
+          'সাব-প্রবলেমের উত্তর (true/false) রাখার জন্য একটি 2D DP টেবিল তৈরি করব।',
+          'বেস কেস সেট করব (যোগফল ০ হলে সবসময় true, আর কোনো সংখ্যা না থাকলে false)।',
+          'লুপ চালিয়ে আগের সারির মান ব্যবহার করে পুরো টেবিল পূরণ করব ও উত্তর প্রিন্ট করব।',
+        ],
+        mainGoal: `সঠিকভাবে পুরো DP টেবিল পূরণ করে চূড়ান্ত output (${out}) নির্ণয় করা।`,
+        concepts: [
+          { term: 'DP Table', def: 'ছোট ছোট উপ-সমস্যার উত্তর জমা রাখার 2D অ্যারে।' },
+          { term: 'Base Case', def: 'মূল লুপ শুরু হওয়ার আগের প্রাথমিক জানা মান।' },
+          { term: 'Boolean (bool)', def: 'true বা false মান ধরে রাখে।' },
+        ],
+        narrationScript: `আজ আমরা Dynamic Programming শিখব। প্রথমে ইনপুট আর লক্ষ্যমাত্রা ঠিক করে একটি 2D DP টেবিল বানাব। এরপর বেস কেস বসিয়ে ধাপে ধাপে প্রতিটি ঘর পূরণ করব এবং শেষে আমাদের চূড়ান্ত ফলাফল ${out} পাব। চলো শুরু থেকে শেষ পর্যন্ত পুরো কোডটা ধাপে ধাপে বুঝে নিই।`,
+      },
+      hi: {
+        topicTitle: 'Dynamic Programming (डायनामिक प्रोग्रामिंग)',
+        whatWeLearn: 'आज हम सीखेंगे कि Dynamic Programming में बड़ी समस्या को छोटे हिस्सों में बांटकर 2D टेबल की मदद से कैसे हल किया जाता है।',
+        problemStatement: `हम दिए गए इनपुट से चरणबद्ध तरीके से एक DP टेबल भरेंगे और अंतिम परिणाम (${out}) प्राप्त करेंगे।`,
+        planSteps: [
+          'हेडर और इनपुट ऐरे व लक्ष्य योग सेट करें।',
+          'सब-प्रॉब्लम के उत्तर रखने के लिए 2D DP टेबल बनाएं।',
+          'बेस केस इनिशियलाइज़ करें।',
+          'नेस्टेड लूप से पिछली पंक्ति के मानों का उपयोग करके टेबल भरें।',
+        ],
+        mainGoal: `पूरी DP टेबल भरकर सही परिणाम (${out}) प्राप्त करना।`,
+        concepts: [
+          { term: 'DP Table', def: 'छोटे उप-प्रश्नों के उत्तर सहेजने वाली 2D ऐरे।' },
+          { term: 'Base Case', def: 'मुख्य लूप से पहले के प्रारंभिक मान।' },
+        ],
+        narrationScript: `आज हम Dynamic Programming सीखेंगे। हम इनपुट सेट करके एक 2D DP टेबल बनाएंगे, बेस केस भरेंगे और फिर स्टेप बाय स्टेप पूरी टेबल भरकर अंतिम परिणाम ${out} निकालेंगे।`,
+      },
+    },
     linked_list_traversal: {
       en: {
         topicTitle: 'Linked List Traversal',
