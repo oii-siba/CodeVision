@@ -188,12 +188,31 @@ function findNextIndent(lines, idx, fallback) {
   return fallback + 4;
 }
 
-function parseCFamilyBlock(lines, startIdx) {
+function parseStatementOrBlock(lines, startIdx) {
+  let idx = startIdx;
+  while (idx < lines.length && (!lines[idx].trim() || lines[idx].trim().startsWith('//'))) {
+    idx++;
+  }
+  if (idx >= lines.length) return { nodes: [], nextIdx: idx };
+  if (lines[idx].trim() === '{') {
+    return parseCFamilyBlock(lines, idx + 1);
+  }
+  // Single statement (including nested single-line for/while/if)
+  return parseCFamilyBlock(lines, idx, true);
+}
+
+function parseCFamilyBlock(lines, startIdx, singleStmtOnly = false) {
   const nodes = [];
   let i = startIdx;
 
   while (i < lines.length) {
     const trimmed = lines[i].trim();
+    if (trimmed.startsWith('#include')) {
+      nodes.push({ type: 'IncludeDirective', raw: trimmed, line: i + 1 });
+      i++;
+      if (singleStmtOnly) return { nodes, nextIdx: i };
+      continue;
+    }
     if (
       !trimmed ||
       trimmed.startsWith('//') ||
@@ -222,9 +241,9 @@ function parseCFamilyBlock(lines, startIdx) {
       continue;
     }
 
-    // Function definition: int main() { or int fact(int n) { or public static int fact(int n) {
+    // Function definition: int main() { or bool isSubsetSum(...) { or public static int fact(int n) {
     const fnMatch = trimmed.match(
-      /^(?:public\s+static\s+)?(?:int|void|double|float|long|boolean|String|Node\*?)\s+(\w+)\s*\(([^)]*)\)\s*\{?$/
+      /^(?:public\s+static\s+)?(?:int|void|bool|boolean|double|float|long|char|size_t|String|Node\*?)\s+(\w+)\s*\(([^)]*)\)\s*\{?$/
     );
     if (fnMatch) {
       let bodyStart = i + 1;
@@ -235,24 +254,25 @@ function parseCFamilyBlock(lines, startIdx) {
         name: fnMatch[1],
         params: fnMatch[2]
           .split(',')
-          .map((p) => p.trim().split(/\s+/).pop()?.replace('*', ''))
+          .map((p) => p.trim().split(/\s+/).pop()?.replace(/\[\s*\]$/, '').replace('*', ''))
           .filter(Boolean),
         body: body.nodes,
         line: i + 1,
         raw: trimmed,
       });
       i = body.nextIdx;
+      if (singleStmtOnly) return { nodes, nextIdx: i };
       continue;
     }
 
-    // For loop: for (int i = 0; i < 4; i++) {
+    // For loop: for (int i = 0; i < 4; i++) { or single-line for (...) stmt;
     const forMatch = trimmed.match(
-      /^for\s*\(\s*(?:int|let|var)?\s*(\w+)\s*=\s*([^;]+);\s*([^;]+);\s*([^)]+)\)\s*\{?$/
+      /^for\s*\(\s*(?:int|let|var|size_t)?\s*(\w+)\s*=\s*([^;]+);\s*([^;]+);\s*([^)]+)\)\s*\{?$/
     );
     if (forMatch) {
-      let bodyStart = i + 1;
-      if (!trimmed.endsWith('{') && lines[bodyStart]?.trim() === '{') bodyStart++;
-      const body = parseCFamilyBlock(lines, bodyStart);
+      const body = trimmed.endsWith('{')
+        ? parseCFamilyBlock(lines, i + 1)
+        : parseStatementOrBlock(lines, i + 1);
       nodes.push({
         type: 'CForLoop',
         varName: forMatch[1],
@@ -264,14 +284,15 @@ function parseCFamilyBlock(lines, startIdx) {
         raw: trimmed,
       });
       i = body.nextIdx;
+      if (singleStmtOnly) return { nodes, nextIdx: i };
       continue;
     }
 
     // Do-while loop: do { ... } while (cond);
     if (/^do\s*\{?$/.test(trimmed)) {
-      let bodyStart = i + 1;
-      if (!trimmed.endsWith('{') && lines[bodyStart]?.trim() === '{') bodyStart++;
-      const body = parseCFamilyBlock(lines, bodyStart);
+      const body = trimmed.endsWith('{')
+        ? parseCFamilyBlock(lines, i + 1)
+        : parseStatementOrBlock(lines, i + 1);
       const afterIdx = body.nextIdx;
       const condLine = (lines[afterIdx - 1] || lines[afterIdx] || '').trim();
       const condMatch = condLine.match(/while\s*\((.+?)\)\s*;?$/);
@@ -283,15 +304,16 @@ function parseCFamilyBlock(lines, startIdx) {
         raw: trimmed,
       });
       i = condMatch && lines[afterIdx]?.includes('while') ? afterIdx + 1 : afterIdx;
+      if (singleStmtOnly) return { nodes, nextIdx: i };
       continue;
     }
 
-    // While loop: while (curr != NULL) {
+    // While loop: while (curr != NULL) { or single-line
     const whileMatch = trimmed.match(/^while\s*\((.+)\)\s*\{?$/);
     if (whileMatch) {
-      let bodyStart = i + 1;
-      if (!trimmed.endsWith('{') && lines[bodyStart]?.trim() === '{') bodyStart++;
-      const body = parseCFamilyBlock(lines, bodyStart);
+      const body = trimmed.endsWith('{')
+        ? parseCFamilyBlock(lines, i + 1)
+        : parseStatementOrBlock(lines, i + 1);
       nodes.push({
         type: 'WhileLoop',
         condition: whileMatch[1].trim(),
@@ -300,21 +322,23 @@ function parseCFamilyBlock(lines, startIdx) {
         raw: trimmed,
       });
       i = body.nextIdx;
+      if (singleStmtOnly) return { nodes, nextIdx: i };
       continue;
     }
 
-    // If / Else
+    // If / Else (supports braced and single-line bodies)
     const ifMatch = trimmed.match(/^if\s*\((.+)\)\s*\{?$/);
     if (ifMatch) {
-      let bodyStart = i + 1;
-      if (!trimmed.endsWith('{') && lines[bodyStart]?.trim() === '{') bodyStart++;
-      const thenBranch = parseCFamilyBlock(lines, bodyStart);
+      const thenBranch = trimmed.endsWith('{')
+        ? parseCFamilyBlock(lines, i + 1)
+        : parseStatementOrBlock(lines, i + 1);
       let elseBranch = [];
       let nextIdx = thenBranch.nextIdx;
       if (nextIdx < lines.length && /^(?:\}\s*)?else\b/.test(lines[nextIdx].trim())) {
-        let eStart = nextIdx + 1;
-        if (!lines[nextIdx].includes('{') && lines[eStart]?.trim() === '{') eStart++;
-        const elseParsed = parseCFamilyBlock(lines, eStart);
+        const elseLine = lines[nextIdx].trim();
+        const elseParsed = elseLine.includes('{')
+          ? parseCFamilyBlock(lines, nextIdx + 1)
+          : parseStatementOrBlock(lines, nextIdx + 1);
         elseBranch = elseParsed.nodes;
         nextIdx = elseParsed.nextIdx;
       }
@@ -327,11 +351,13 @@ function parseCFamilyBlock(lines, startIdx) {
         raw: trimmed,
       });
       i = nextIdx;
+      if (singleStmtOnly) return { nodes, nextIdx: i };
       continue;
     }
 
     nodes.push(parseSingleStatementAST(trimmed, i + 1));
     i++;
+    if (singleStmtOnly) return { nodes, nextIdx: i };
   }
 
   return { nodes, nextIdx: i };
@@ -393,9 +419,38 @@ function parseSingleStatementAST(stmt, line) {
     };
   }
 
+  // 2D Array / DP Table declaration: bool dp[n + 1][sum + 1]; or int grid[3][4];
+  const matrixDeclMatch = clean.match(
+    /^(?:(?:int|float|double|long|bool|boolean|char)\s+)?(\w+)\[([^\]]+)\]\[([^\]]+)\]$/
+  );
+  if (matrixDeclMatch) {
+    return {
+      type: 'MatrixDecl',
+      name: matrixDeclMatch[1],
+      rowsExpr: matrixDeclMatch[2].trim(),
+      colsExpr: matrixDeclMatch[3].trim(),
+      raw: stmt,
+      line,
+    };
+  }
+
+  // 2D Array / DP Table element assignment: dp[i][j] = ...
+  const matrixSetMatch = clean.match(/^(\w+)\[([^\]]+)\]\[([^\]]+)\]\s*=\s*(.+)$/);
+  if (matrixSetMatch) {
+    return {
+      type: 'MatrixSet',
+      name: matrixSetMatch[1],
+      rowExpr: matrixSetMatch[2].trim(),
+      colExpr: matrixSetMatch[3].trim(),
+      rhs: matrixSetMatch[4].trim(),
+      raw: stmt,
+      line,
+    };
+  }
+
   // Array declaration: int arr[] = {4, 7, 2}; or let nums = [4, 7, 2, 9];
   const arrMatch = clean.match(
-    /^(?:(?:int|float|double|let|const|var)\s+)?(\w+)(?:\[\s*\d*\s*\])?\s*=\s*[\[{]\s*([^\}\]]+)\s*[\]}]$/
+    /^(?:(?:int|float|double|long|bool|boolean|char|let|const|var)\s+)?(\w+)(?:\[\s*\d*\s*\])?\s*=\s*[\[{]\s*([^\}\]]+)\s*[\]}]$/
   );
   if (arrMatch) {
     return {
