@@ -299,6 +299,7 @@ Return ONLY valid JSON with this exact schema:
             generationConfig: {
               responseMimeType: 'application/json',
               temperature: 0.35,
+              maxOutputTokens: 8192,
             },
           }),
         });
