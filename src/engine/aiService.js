@@ -19,14 +19,18 @@ export async function fetchAITeacherExplanations({
   timeComplexity,
   spaceComplexity,
   signal,
+  onProgress,
 }) {
   const key = `${languageId}:${expLang}:${teachingMode}:${tracedSteps.length}:${code}`;
   if (clientCache.has(key)) {
-    return { ok: true, stepExplanations: clientCache.get(key), cached: true };
+    const cached = clientCache.get(key);
+    if (onProgress) onProgress({ completed: tracedSteps.length, total: tracedSteps.length });
+    return { ok: true, stepExplanations: cached, cached: true };
   }
 
   try {
     const allExplanations = [];
+    if (onProgress) onProgress({ completed: 0, total: tracedSteps.length });
 
     for (let offset = 0; offset < tracedSteps.length; offset += CHUNK_SIZE) {
       if (signal?.aborted) {
@@ -81,6 +85,12 @@ export async function fetchAITeacherExplanations({
 
       if (Array.isArray(data.stepExplanations)) {
         allExplanations.push(...data.stepExplanations);
+      }
+      if (onProgress) {
+        onProgress({
+          completed: Math.min(tracedSteps.length, offset + chunk.length),
+          total: tracedSteps.length,
+        });
       }
     }
 
