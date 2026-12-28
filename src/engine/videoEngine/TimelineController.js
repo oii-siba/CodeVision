@@ -35,6 +35,8 @@ export class TimelineController {
     this.activeAudio = null;
     this.fetchAbort = null;
     this.stepSessionId = 0;
+    this.narratedSteps = new Set();
+    this.narrationQueue = [];
 
     this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
     if (typeof document !== 'undefined') {
@@ -80,12 +82,30 @@ export class TimelineController {
       playbackSpeed: this.playbackSpeed,
       audioEnabled: this.audioEnabled,
       ttsNotice: this.ttsNotice,
+      narratedCount: this.narratedSteps.size,
     };
+  }
+
+  buildNarrationQueue(stepsList) {
+    const queue = (stepsList || []).map((step, idx) => {
+      const loc = getLocalizedStepText(step, this.expLang);
+      return {
+        stepIndex: idx,
+        text: step.aiNarration || loc.narration || loc.detail || step.codeLine || '',
+      };
+    });
+    this.narrationQueue = queue;
+    if (queue.length > 0) {
+      console.info(`[Narration] Generated ${queue.length} segments`);
+    }
+    return queue;
   }
 
   setSteps(newSteps, resetIndex = true) {
     this.stopMedia();
     this.steps = Array.isArray(newSteps) ? newSteps : [];
+    this.narratedSteps = new Set();
+    this.buildNarrationQueue(this.steps);
     if (resetIndex) {
       this.currentStepIdx = 0;
       this.stepElapsedMs = 0;
@@ -93,6 +113,28 @@ export class TimelineController {
     } else {
       this.currentStepIdx = Math.min(this.currentStepIdx, Math.max(0, this.steps.length - 1));
     }
+    this.emit();
+  }
+
+  /**
+   * Updates AI-enriched step titles/details/narrations in-place WITHOUT
+   * interrupting active audio or resetting playback position.
+   */
+  updateStepsMetadata(enrichedSteps) {
+    if (!Array.isArray(enrichedSteps) || enrichedSteps.length === 0) return;
+    this.steps = enrichedSteps;
+    this.buildNarrationQueue(this.steps);
+    this.emit();
+  }
+
+  retryCurrentAudio() {
+    this.ttsNotice = '';
+    if (!this.audioEnabled) this.audioEnabled = true;
+    this.isPlaying = true;
+    this.stepElapsedMs = 0;
+    this.lastFrameTs = performance.now();
+    this.startCurrentStepMedia();
+    this.startClockLoop();
     this.emit();
   }
 
@@ -235,6 +277,17 @@ export class TimelineController {
       if (this.activeAudio && !this.activeAudio.paused) {
         // Master clock driven by actual audio playback position
         this.stepElapsedMs = this.activeAudio.currentTime * 1000;
+        if (
+          this.activeAudio.ended ||
+          (Number.isFinite(this.activeAudio.duration) &&
+            this.activeAudio.duration > 0 &&
+            this.activeAudio.currentTime >= this.activeAudio.duration - 0.05)
+        ) {
+          this.narratedSteps.add(this.currentStepIdx);
+          console.info(`[Narration] Completed segment ${this.currentStepIdx + 1}/${this.steps.length}`);
+          this.advanceStep();
+          return;
+        }
       } else {
         // Master clock driven by high-res timer scaled by playbackSpeed
         this.stepElapsedMs += dt * this.playbackSpeed;
@@ -264,6 +317,9 @@ export class TimelineController {
       this.stepElapsedMs = this.steps[this.currentStepIdx]?.durationMs || 4500;
       this.isPlaying = false;
       this.stopClockLoop();
+      console.info(
+        `[Narration] Narration finished successfully (${this.narratedSteps.size}/${this.steps.length} segments)`
+      );
       this.emit();
     }
   }
@@ -275,9 +331,16 @@ export class TimelineController {
     const step = this.steps[this.currentStepIdx];
     if (!step) return;
 
+    if (this.narrationQueue.length !== this.steps.length) {
+      this.buildNarrationQueue(this.steps);
+    }
+
     const sessionId = this.stepSessionId;
+    const stepIdx = this.currentStepIdx;
+    const total = this.steps.length;
+    const queueItem = this.narrationQueue[stepIdx];
     const loc = getLocalizedStepText(step, this.expLang);
-    const narrationText = step.aiNarration || loc.narration;
+    const narrationText = step.aiNarration || queueItem?.text || loc.narration;
     if (!narrationText) return;
 
     this.isBuffering = true;
@@ -286,12 +349,22 @@ export class TimelineController {
     const controller = new AbortController();
     this.fetchAbort = controller;
 
-    const res = await fetchAndCacheStepAudio({
+    let res = await fetchAndCacheStepAudio({
       text: narrationText,
       expLang: this.expLang,
       voiceId: this.voiceId,
       signal: controller.signal,
     });
+
+    if (!res.ok && !res.aborted && sessionId === this.stepSessionId && this.isPlaying) {
+      console.warn(`[Narration] Retrying segment ${stepIdx + 1}/${total}...`);
+      res = await fetchAndCacheStepAudio({
+        text: narrationText,
+        expLang: this.expLang,
+        voiceId: this.voiceId,
+        signal: controller.signal,
+      });
+    }
 
     if (sessionId !== this.stepSessionId || !this.isPlaying) return;
     this.isBuffering = false;
@@ -306,7 +379,20 @@ export class TimelineController {
       audio.volume = Math.min(1, Math.max(0, this.volume));
       this.activeAudio = audio;
 
+      console.info(`[Narration] Playing segment ${stepIdx + 1}/${total}`);
+
       audio.onended = () => {
+        if (this.activeAudio !== audio) return;
+        this.narratedSteps.add(stepIdx);
+        console.info(`[Narration] Completed segment ${stepIdx + 1}/${total}`);
+        if (sessionId === this.stepSessionId && this.isPlaying) {
+          this.advanceStep();
+        }
+      };
+
+      audio.onerror = () => {
+        console.warn(`[Narration] Audio decode error on segment ${stepIdx + 1}/${total}, advancing queue`);
+        this.activeAudio = null;
         if (sessionId === this.stepSessionId && this.isPlaying) {
           this.advanceStep();
         }
@@ -314,15 +400,16 @@ export class TimelineController {
 
       audio.play().catch(() => {
         if (sessionId === this.stepSessionId) {
+          this.activeAudio = null;
           this.playWebSpeechFallback(narrationText, sessionId);
         }
       });
 
       // Pre-buffer next step audio in background
-      const nextStep = this.steps[this.currentStepIdx + 1];
+      const nextStep = this.steps[stepIdx + 1];
       if (nextStep) {
         const nextLoc = getLocalizedStepText(nextStep, this.expLang);
-        const nextText = nextStep.aiNarration || nextLoc.narration;
+        const nextText = nextStep.aiNarration || this.narrationQueue[stepIdx + 1]?.text || nextLoc.narration;
         if (nextText) {
           fetchAndCacheStepAudio({
             text: nextText,
@@ -332,7 +419,8 @@ export class TimelineController {
         }
       }
     } else if (!res.aborted) {
-      this.ttsNotice = res.error || 'Local Mithi Tiny TTS is unavailable on this device.';
+      this.ttsNotice = res.error || 'Local Mithi Tiny TTS failed for a segment; continuing playback.';
+      console.warn(`[Narration] Segment ${stepIdx + 1}/${total} failed: ${this.ttsNotice}`);
     }
 
     this.emit();
@@ -354,6 +442,7 @@ export class TimelineController {
     utt.pitch = 1.08;
     utt.volume = Math.min(1, Math.max(0, this.volume));
     utt.onend = () => {
+      this.narratedSteps.add(this.currentStepIdx);
       if (sessionId === this.stepSessionId && this.isPlaying) {
         this.advanceStep();
       }
