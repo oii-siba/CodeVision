@@ -12,6 +12,7 @@ export const LOCAL_MITHI_VOICES = [
 ];
 
 const wavCache = new Map();
+const inFlightCache = new Map();
 const progressListeners = new Set();
 
 let worker = null;
@@ -210,6 +211,10 @@ export async function synthesizeLocalMithi({
     return { ok: true, ...wavCache.get(cacheKey), cached: true };
   }
 
+  if (inFlightCache.has(cacheKey) && !signal?.aborted) {
+    return inFlightCache.get(cacheKey);
+  }
+
   if (signal?.aborted) {
     return { ok: false, aborted: true };
   }
@@ -223,6 +228,18 @@ export async function synthesizeLocalMithi({
     emitProgress({ status: 'synthesizing', stage: `Speaking (${safeVoice}, ${safeLang.toUpperCase()})...` });
 
     return new Promise((resolve, reject) => {
+      let settled = false;
+      const timeoutId = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          if (activeSynth && activeSynth.id === id) {
+            stopLocalMithiSynthesis();
+          }
+          signal?.removeEventListener('abort', onAbort);
+          reject(new Error('Local TTS synthesis timed out for this segment.'));
+        }
+      }, 25000);
+
       const onAbort = () => {
         if (activeSynth && activeSynth.id === id) {
           stopLocalMithiSynthesis();
@@ -235,11 +252,17 @@ export async function synthesizeLocalMithi({
         chunks: [],
         totalSamples: 0,
         resolve: (val) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeoutId);
           signal?.removeEventListener('abort', onAbort);
           wavCache.set(cacheKey, { url: val.url, durationMs: val.durationMs });
           resolve(val);
         },
         reject: (err) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeoutId);
           signal?.removeEventListener('abort', onAbort);
           reject(err);
         },
@@ -258,10 +281,15 @@ export async function synthesizeLocalMithi({
 
   synthChain = task.catch(() => {});
 
-  try {
-    return await task;
-  } catch (err) {
-    if (err?.name === 'AbortError') return { ok: false, aborted: true };
-    return { ok: false, error: err?.message || 'On-device Mithi Tiny TTS failed' };
-  }
+  const resultPromise = task
+    .catch((err) => {
+      if (err?.name === 'AbortError') return { ok: false, aborted: true };
+      return { ok: false, error: err?.message || 'On-device Mithi Tiny TTS failed' };
+    })
+    .finally(() => {
+      inFlightCache.delete(cacheKey);
+    });
+
+  inFlightCache.set(cacheKey, resultPromise);
+  return resultPromise;
 }
