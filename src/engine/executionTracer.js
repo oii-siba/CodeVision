@@ -1,6 +1,6 @@
 import { parseCodeToAST } from './parserEngine.js';
 
-const MAX_EXECUTION_STEPS = 80;
+const MAX_EXECUTION_STEPS = 600;
 
 /**
  * Deterministic AST-driven Execution Trace Engine.
@@ -131,6 +131,15 @@ export function traceCodeExecution(code, languageId = 'c') {
     if (cleaned === 'NULL' || cleaned === 'nullptr' || cleaned === 'None' || cleaned === 'null') {
       return null;
     }
+    if (cleaned === 'true' || cleaned === 'True') return true;
+    if (cleaned === 'false' || cleaned === 'False') return false;
+
+    // sizeof(arr) / sizeof(arr[0])
+    const sizeofRatio = cleaned.match(/^sizeof\s*\(\s*(\w+)\s*\)\s*\/\s*sizeof\s*\(\s*\1\s*\[\s*0\s*\]\s*\)$/);
+    if (sizeofRatio) {
+      const arr = frame.vars[sizeofRatio[1]];
+      if (Array.isArray(arr)) return arr.length;
+    }
 
     // Direct variable lookup preserves pointer objects { __ptr, targetName } and arrays
     if (Object.prototype.hasOwnProperty.call(frame.vars, cleaned)) {
@@ -162,6 +171,17 @@ export function traceCodeExecution(code, languageId = 'c') {
       return node[fieldAcc[2]];
     }
 
+    // 2D Matrix indexing dp[r][c]
+    const matAcc = cleaned.match(/^(\w+)\[([^\]]+)\]\[([^\]]+)\]$/);
+    if (matAcc) {
+      const mat = frame.vars[matAcc[1]];
+      const r = evalExpr(matAcc[2], frame);
+      const c = evalExpr(matAcc[3], frame);
+      if (Array.isArray(mat) && typeof r === 'number' && typeof c === 'number' && Array.isArray(mat[r])) {
+        return mat[r][c];
+      }
+    }
+
     // Array indexing arr[i]
     const arrAcc = cleaned.match(/^(\w+)\[([^\]]+)\]$/);
     if (arrAcc) {
@@ -188,13 +208,26 @@ export function traceCodeExecution(code, languageId = 'c') {
     const strMatch = cleaned.match(/^["'](.*)["']$/);
     if (strMatch) return strMatch[1];
 
-    // Resolve any embedded array indexing like arr[i] or arr[j + 1]
-    const withArraysResolved = cleaned.replace(/(\w+)\[([^\]]+)\]/g, (full, arrName, idxRaw) => {
-      const arr = frame.vars[arrName];
-      if (!Array.isArray(arr)) return full;
-      const idx = evalExpr(idxRaw, frame);
-      return typeof idx === 'number' && idx >= 0 && idx < arr.length ? String(arr[idx]) : full;
-    });
+    // Resolve embedded 2D matrix indexing dp[r][c] (including nested arr[i - 1] inside col index)
+    let withArraysResolved = cleaned;
+    for (let pass = 0; pass < 3; pass++) {
+      withArraysResolved = withArraysResolved.replace(/(\w+)\[([^\[\]]+)\]\[([^\[\]]+)\]/g, (full, matName, rRaw, cRaw) => {
+        const mat = frame.vars[matName];
+        if (!Array.isArray(mat)) return full;
+        const r = evalExpr(rRaw, frame);
+        const c = evalExpr(cRaw, frame);
+        if (typeof r === 'number' && typeof c === 'number' && Array.isArray(mat[r]) && c >= 0 && c < mat[r].length) {
+          return String(mat[r][c]);
+        }
+        return full;
+      });
+      withArraysResolved = withArraysResolved.replace(/(\w+)\[([^\[\]]+)\]/g, (full, arrName, idxRaw) => {
+        const arr = frame.vars[arrName];
+        if (!Array.isArray(arr) || Array.isArray(arr[0])) return full;
+        const idx = evalExpr(idxRaw, frame);
+        return typeof idx === 'number' && idx >= 0 && idx < arr.length ? String(arr[idx]) : full;
+      });
+    }
 
     // Replace variables with values
     const tokens = withArraysResolved.split(/(\s+|[+\-*/%()<>!=&|]+)/).filter(Boolean);
@@ -207,11 +240,13 @@ export function traceCodeExecution(code, languageId = 'c') {
           return typeof v === 'string' ? JSON.stringify(v) : String(v);
         }
         if (tok === 'NULL' || tok === 'nullptr' || tok === 'None') return 'null';
+        if (tok === 'True') return 'true';
+        if (tok === 'False') return 'false';
         return tok;
       })
       .join('');
 
-    if (/^[\d\s+\-*/%().<>!=&|null"xA-Fa-f]+$/.test(resolved)) {
+    if (/^(?:true|false|null|\d|\s|[+\-*/%().<>!=&|"xA-Fa-f])+$/.test(resolved)) {
       try {
         const val = new Function(`return (${resolved});`)();
         if (typeof val === 'number' && !Number.isNaN(val)) {
@@ -520,6 +555,67 @@ export function traceCodeExecution(code, languageId = 'c') {
         return { returned: false };
       }
 
+      case 'IncludeDirective': {
+        recordStep({
+          lineNumber: node.line,
+          codeLine: node.raw,
+          operation: 'include',
+          targetVar: node.raw,
+          resultValue: 'header loaded',
+          operands: [],
+          operator: null,
+          activeVars: [],
+        });
+        return { returned: false };
+      }
+
+      case 'MatrixDecl': {
+        const rows = Math.max(1, Math.min(12, Number(evalExpr(node.rowsExpr, frame)) || 1));
+        const cols = Math.max(1, Math.min(20, Number(evalExpr(node.colsExpr, frame)) || 1));
+        const isBool = /\bbool\b/.test(node.raw);
+        const initVal = isBool ? false : 0;
+        const matrix = Array.from({ length: rows }, () => Array(cols).fill(initVal));
+        const addr = allocStackAddr(frame.id, node.name);
+        frame.vars[node.name] = matrix;
+        frame.varMeta[node.name] = { addr, kind: 'matrix', rows, cols };
+        recordStep({
+          lineNumber: node.line,
+          codeLine: node.raw,
+          operation: 'matrix_alloc',
+          targetVar: node.name,
+          resultValue: `${rows}×${cols} table`,
+          operands: [],
+          operator: null,
+          activeArray: node.name,
+          activeVars: [node.name],
+        });
+        return { returned: false };
+      }
+
+      case 'MatrixSet': {
+        const mat = frame.vars[node.name];
+        const r = Number(evalExpr(node.rowExpr, frame));
+        const c = Number(evalExpr(node.colExpr, frame));
+        const val = evalExpr(node.rhs, frame);
+        if (Array.isArray(mat) && Array.isArray(mat[r]) && c >= 0 && c < mat[r].length) {
+          mat[r][c] = val;
+        }
+        recordStep({
+          lineNumber: node.line,
+          codeLine: node.raw,
+          operation: 'matrix_set',
+          targetVar: `${node.name}[${r}][${c}]`,
+          resultValue: val,
+          operands: [],
+          operator: '=',
+          activeArray: node.name,
+          activeRow: r,
+          activeCol: c,
+          activeVars: [node.name],
+        });
+        return { returned: false };
+      }
+
       case 'HeapFree': {
         const ptrObj = frame.vars[node.target];
         if (ptrObj?.__ptr && heap[ptrObj.__ptr]) {
@@ -769,26 +865,31 @@ export function traceCodeExecution(code, languageId = 'c') {
     });
 
     stackFrames.push(frame);
-    if (depth > 1) {
-      recordStep({
-        lineNumber: fnDef.line,
-        codeLine: fnDef.raw,
-        operation: 'call_push',
-        targetVar: frame.name,
-        resultValue: `Depth ${depth}`,
-        operands: [],
-        operator: null,
-        activeVars: fnDef.params,
-      });
-    }
+    recordStep({
+      lineNumber: fnDef.line,
+      codeLine: fnDef.raw,
+      operation: 'call_push',
+      targetVar: frame.name,
+      resultValue: depth === 1 ? 'Entry' : `Depth ${depth}`,
+      operands: [],
+      operator: null,
+      activeVars: fnDef.params,
+    });
 
     const res = executeBlock(fnDef.body, frame);
     stackFrames.pop();
     return res?.value;
   }
 
-  // Entry point: main() if present, else top-level statements
+  // Entry point: record top-level #include directives first, then run main() or topStatements
   if (ast.functions.main) {
+    const includes = ast.topStatements.filter((n) => n.type === 'IncludeDirective');
+    if (includes.length > 0) {
+      const setupFrame = { id: 'setup_0', name: 'setup', depth: 1, vars: {}, varMeta: {} };
+      stackFrames.push(setupFrame);
+      executeBlock(includes, setupFrame);
+      stackFrames.pop();
+    }
     executeFunction('main', [], 1);
   } else {
     const rootFrame = {
@@ -824,7 +925,7 @@ export function traceCodeExecution(code, languageId = 'c') {
   return {
     ok: true,
     errors: haltedInfinite
-      ? [{ line: 1, message: 'Execution stopped after 80 steps to prevent an infinite loop.' }]
+      ? [{ line: 1, message: 'Execution stopped after 600 steps to prevent an infinite loop.' }]
       : [],
     languageId,
     ast,
