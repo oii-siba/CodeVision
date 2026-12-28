@@ -48,9 +48,12 @@ export default function ExplanationPanel({
   onChangeExpLang,
   onOpenFullGuide,
   aiLoading,
+  aiProgress,
   aiSource,
   aiNotice,
   ttsNotice,
+  narratedCount = 0,
+  onRetryAudio,
   backendStatus,
   onRetryAI,
   onCancelAI,
@@ -162,15 +165,19 @@ export default function ExplanationPanel({
 
       {/* AI Status / Progress Banner */}
       {aiLoading && (
-        <div className="mb-3 flex items-center justify-between rounded-xl border border-[#7C3AED]/30 bg-[#F3EEFF] px-3 py-2 text-xs font-semibold text-[#7C3AED] dark:bg-purple-500/15 dark:text-purple-200">
+        <div className="mb-3 flex items-center justify-between rounded-xl border border-[#7C3AED]/30 bg-[#F3EEFF] px-3 py-2 text-xs font-semibold text-[#7C3AED] dark:border-[#303B50] dark:bg-[#202A3D] dark:text-[#C4B5FD]">
           <div className="flex items-center gap-2">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            <span>Generating AI teacher explanation...</span>
+            <span>
+              {aiProgress && aiProgress.total > 0
+                ? `Explaining step ${aiProgress.completed} of ${aiProgress.total}...`
+                : 'Generating AI teacher explanation...'}
+            </span>
           </div>
           <button
             type="button"
             onClick={onCancelAI}
-            className="flex items-center gap-0.5 rounded-lg bg-white/80 px-2 py-0.5 text-[11px] font-bold text-rose-600 hover:bg-white dark:bg-slate-800"
+            className="flex items-center gap-0.5 rounded-lg bg-white/80 px-2 py-0.5 text-[11px] font-bold text-rose-600 hover:bg-white dark:bg-[#172033]"
           >
             <X className="h-3 w-3" />
             Cancel
@@ -184,9 +191,14 @@ export default function ExplanationPanel({
         </div>
       )}
       {!aiLoading && aiSource === 'ai' && (
-        <div className="mb-2.5 flex items-center gap-1.5 rounded-xl border border-emerald-300/60 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>AI Teacher Explanation (Gemini)</span>
+        <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-emerald-300/60 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+          <span className="flex items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5" />
+            AI Teacher ({steps.length} steps)
+          </span>
+          <span className="text-[10px] opacity-85">
+            Voice: {narratedCount}/{steps.length}
+          </span>
         </div>
       )}
       {!aiLoading && aiNotice && (
@@ -204,10 +216,41 @@ export default function ExplanationPanel({
         </div>
       )}
       {ttsNotice && (
-        <div className="mb-2.5 rounded-xl border border-rose-300/60 bg-rose-50 px-3 py-1.5 text-[11px] font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
-          Voice Notice: {ttsNotice}
+        <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-rose-300/60 bg-rose-50 px-3 py-1.5 text-[11px] font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
+          <span>Voice Notice: {ttsNotice}</span>
+          {onRetryAudio && (
+            <button
+              type="button"
+              onClick={onRetryAudio}
+              className="shrink-0 rounded-lg bg-rose-200/80 px-2 py-0.5 text-[10px] font-bold text-rose-900 hover:bg-rose-300"
+            >
+              Retry Voice
+            </button>
+          )}
         </div>
       )}
+
+      {/* Coverage Summary Strip (Code vs Explanation vs Narration) */}
+      <div className="mb-2.5 grid grid-cols-3 gap-1.5 rounded-xl border border-[#E5E7F5] bg-[#F8F9FC] p-1.5 text-center text-[10px] font-semibold dark:border-[#303B50] dark:bg-[#202A3D]">
+        <div>
+          <div className="text-[#667085] dark:text-[#A1AEC2]">Code</div>
+          <div className="font-bold text-[#101828] dark:text-[#F1F5F9]">
+            {coverage.executedCount}/{coverage.executableTotal} ({coverage.codeCoveragePct}%)
+          </div>
+        </div>
+        <div>
+          <div className="text-[#667085] dark:text-[#A1AEC2]">Explained</div>
+          <div className="font-bold text-[#7C3AED] dark:text-[#C4B5FD]">
+            {coverage.executedCount + coverage.staticCount}/{coverage.executableTotal} ({coverage.explanationCoveragePct}%)
+          </div>
+        </div>
+        <div>
+          <div className="text-[#667085] dark:text-[#A1AEC2]">Narration</div>
+          <div className="font-bold text-[#FF7A00]">
+            {narratedCount}/{steps.length} ({steps.length ? Math.round((narratedCount / steps.length) * 100) : 0}%)
+          </div>
+        </div>
+      </div>
 
       {/* Steps vs Line Coverage Switcher */}
       <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FC] p-1 dark:border dark:border-[#303B50] dark:bg-[#202A3D]">
