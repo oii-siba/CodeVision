@@ -111,12 +111,22 @@ export function analyzeSourceCoverage(code, trace, lang = 'en') {
 
   const executedCount = lineCoverage.filter((l) => l.status === 'Executed').length;
   const staticCount = lineCoverage.filter((l) => l.status === 'Explained (Not Executed)').length;
+  const unsupportedCount = lineCoverage.filter((l) => l.status === 'Unsupported').length;
+  const executableTotal = executedCount + staticCount + unsupportedCount;
+  const codeCoveragePct = executableTotal ? Math.round((executedCount / executableTotal) * 100) : 100;
+  const explanationCoveragePct = executableTotal
+    ? Math.round(((executedCount + staticCount) / executableTotal) * 100)
+    : 100;
 
   return {
     totalLines: lines.length,
+    executableTotal,
     executedCount,
     staticCount,
-    coveragePct: lines.length ? Math.round(((executedCount + staticCount) / lines.length) * 100) : 100,
+    unsupportedCount,
+    codeCoveragePct,
+    explanationCoveragePct,
+    coveragePct: explanationCoveragePct,
     lineCoverage,
     sections: uniqueSections,
   };
