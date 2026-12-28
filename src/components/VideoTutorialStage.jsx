@@ -169,6 +169,54 @@ export default function VideoTutorialStage({
             swapsCount={step?.swapsCount || 0}
           />
 
+          {/* 2D DP / Matrix Table Visualizer */}
+          {scalarAndPtrs
+            .filter((item) => Array.isArray(item.value) && Array.isArray(item.value[0]))
+            .map((mat) => (
+              <div
+                key={mat.name}
+                className="w-full overflow-x-auto rounded-2xl border border-[#E5E7F5] bg-[#F8F9FC] p-2.5 dark:border-[#303B50] dark:bg-[#172033]"
+              >
+                <div className="mb-1.5 flex items-center justify-between text-[10.5px] font-bold text-[#7C3AED] dark:text-[#C4B5FD]">
+                  <span>2D Table: {mat.name}</span>
+                  <span>
+                    {mat.value.length}×{mat.value[0]?.length || 0}
+                  </span>
+                </div>
+                <table className="mx-auto border-collapse font-mono text-[10px]">
+                  <tbody>
+                    {mat.value.slice(0, 7).map((row, rIdx) => (
+                      <tr key={rIdx}>
+                        <td className="pr-1.5 text-right font-bold text-[#667085] dark:text-[#A1AEC2]">
+                          [{rIdx}]
+                        </td>
+                        {row.slice(0, 12).map((cell, cIdx) => {
+                          const isCellActive =
+                            step?.activeArray === mat.name &&
+                            step?.activeRow === rIdx &&
+                            step?.activeCol === cIdx;
+                          return (
+                            <td
+                              key={cIdx}
+                              className={`h-5 min-w-[22px] border px-1 text-center font-bold transition-colors ${
+                                isCellActive
+                                  ? 'border-[#FF7A00] bg-[#FF7A00] text-white'
+                                  : cell === true
+                                    ? 'border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                    : 'border-[#E5E7F5] bg-white text-[#475467] dark:border-[#303B50] dark:bg-[#1C2333] dark:text-[#A1AEC2]'
+                              }`}
+                            >
+                              {typeof cell === 'boolean' ? (cell ? 'T' : 'F') : String(cell)}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+
           <CalculationPanel step={step} qualityMode={qualityMode} />
 
           {/* Scalar & Pointer Memory Blocks with Visual Focus */}
