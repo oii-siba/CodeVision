@@ -140,6 +140,7 @@ export default function App() {
   // AI & Backend status
   const [backendStatus, setBackendStatus] = useState('checking');
   const [aiLoading, setAiLoading] = useState(false);
+  const [aiProgress, setAiProgress] = useState(null);
   const [aiSource, setAiSource] = useState('deterministic');
   const [aiNotice, setAiNotice] = useState('');
   const [ttsNotice, setTtsNotice] = useState('');
@@ -285,6 +286,7 @@ export default function App() {
     const controller = new AbortController();
     aiAbortRef.current = controller;
     setAiLoading(true);
+    setAiProgress({ completed: 0, total: baseTrace.steps.length });
     setAiNotice('');
     setAiSource('deterministic');
 
@@ -298,10 +300,12 @@ export default function App() {
       timeComplexity: baseTrace.timeComplexity,
       spaceComplexity: baseTrace.spaceComplexity,
       signal: controller.signal,
+      onProgress: setAiProgress,
     });
 
     if (controller.signal.aborted) return;
     setAiLoading(false);
+    setAiProgress(null);
 
     if (result.ok && Array.isArray(result.stepExplanations)) {
       setAiSource('ai');
@@ -320,13 +324,13 @@ export default function App() {
               }
             : s;
         });
-        engineRef.current.setSteps(enrichedSteps, false);
+        engineRef.current.updateStepsMetadata(enrichedSteps);
         return { ...prev, steps: enrichedSteps };
       });
     } else if (!result.aborted) {
       setAiNotice(result.error || '');
     }
-  }, []);
+  }, [qualityMode]);
 
   const handleCancelAI = () => {
     if (aiAbortRef.current) aiAbortRef.current.abort();
@@ -634,9 +638,12 @@ export default function App() {
                   onChangeExpLang={handleChangeExpLang}
                   onOpenFullGuide={() => setFullGuideOpen(true)}
                   aiLoading={aiLoading}
+                  aiProgress={aiProgress}
                   aiSource={aiSource}
                   aiNotice={aiNotice}
                   ttsNotice={engineTtsNotice || ttsNotice}
+                  narratedCount={timelineState.narratedCount || 0}
+                  onRetryAudio={() => engineRef.current.retryCurrentAudio()}
                   backendStatus={backendStatus}
                   onRetryAI={async () => {
                     setBackendStatus('checking');
