@@ -222,6 +222,80 @@ export function getLocalizedStepText(step, lang = 'en') {
     };
   }
 
+  if (operation === 'include') {
+    if (lang === 'bn') {
+      return {
+        title: `হেডার ফাইল যুক্ত করা (${targetVar})`,
+        detail: `${targetVar} লাইনটি প্রোগ্রামে প্রয়োজনীয় বিল্ট-ইন ফাংশন এবং ডাটা টাইপ (যেমন printf বা bool) ব্যবহারের সুবিধা দেয়।`,
+        subtitle: `হেডার লোড: ${targetVar}`,
+        narration: `প্রথমেই ${targetVar} যুক্ত করা হয়েছে, যাতে আমরা প্রোগ্রামে প্রয়োজনীয় বিল্ট-ইন সুবিধাগুলো ব্যবহার করতে পারি।`,
+        visualEvent: `হেডার সেটআপ`,
+      };
+    }
+    if (lang === 'hi') {
+      return {
+        title: `हेडर फ़ाइल जोड़ना (${targetVar})`,
+        detail: `${targetVar} लाइन प्रोग्राम में ज़रूरी बिल्ट-इन फ़ंक्शन और डेटा टाइप उपयोग करने की सुविधा देती है।`,
+        subtitle: `हेडर लोड: ${targetVar}`,
+        narration: `सबसे पहले ${targetVar} जोड़ा गया है ताकि हम प्रोग्राम में ज़रूरी बिल्ट-इन सुविधाएं इस्तेमाल कर सकें।`,
+        visualEvent: `हेडर सेटअप`,
+      };
+    }
+    return {
+      title: `Include Header (${targetVar})`,
+      detail: `${targetVar} imports standard library declarations needed by the program.`,
+      subtitle: `Header loaded: ${targetVar}`,
+      narration: `First, ${targetVar} is included so the program can use standard library features.`,
+      visualEvent: `Header Setup`,
+    };
+  }
+
+  if (operation === 'matrix_alloc' || operation === 'matrix_set') {
+    if (lang === 'bn') {
+      return {
+        title: operation === 'matrix_alloc' ? `DP টেবিল ${targetVar} তৈরি (${resultValue})` : `টেবিল আপডেট: ${targetVar} = ${resultValue}`,
+        detail:
+          operation === 'matrix_alloc'
+            ? `সাব-প্রবলেমের উত্তর সংরক্ষণের জন্য মেমোরিতে ${targetVar} নামের একটি ${resultValue} 2D টেবিল তৈরি করা হয়েছে।`
+            : `গণনার পর ${targetVar}-এর ঘরে ${resultValue} সংরক্ষণ করা হয়েছে, যা পরের ধাপের সিদ্ধান্ত নিতে সাহায্য করবে।`,
+        subtitle: `${targetVar} = ${resultValue}`,
+        narration:
+          operation === 'matrix_alloc'
+            ? `এখানে ${targetVar} নামের একটি ${resultValue} টেবিল তৈরি করা হয়েছে, যেখানে প্রতিটি ধাপের উত্তর জমা থাকবে।`
+            : `এবার ${targetVar}-এর ঘরে ${resultValue} রাখা হলো।`,
+        visualEvent: `DP টেবিল (${targetVar})`,
+      };
+    }
+    if (lang === 'hi') {
+      return {
+        title: operation === 'matrix_alloc' ? `DP टेबल ${targetVar} बनाना (${resultValue})` : `टेबल अपडेट: ${targetVar} = ${resultValue}`,
+        detail:
+          operation === 'matrix_alloc'
+            ? `सब-प्रॉब्लम के परिणाम सहेजने के लिए मेमोरी में ${targetVar} नाम की ${resultValue} 2D टेबल बनाई गई है।`
+            : `गणना के बाद ${targetVar} में ${resultValue} स्टोर किया गया है।`,
+        subtitle: `${targetVar} = ${resultValue}`,
+        narration:
+          operation === 'matrix_alloc'
+            ? `यहां ${targetVar} नाम की ${resultValue} टेबल बनाई गई है जिसमें हर स्टेप का उत्तर सेव रहेगा।`
+            : `अब ${targetVar} में ${resultValue} रखा गया है।`,
+        visualEvent: `DP टेबल (${targetVar})`,
+      };
+    }
+    return {
+      title: operation === 'matrix_alloc' ? `Allocate Table ${targetVar} (${resultValue})` : `Update ${targetVar} = ${resultValue}`,
+      detail:
+        operation === 'matrix_alloc'
+          ? `Allocates a 2D table ${targetVar} (${resultValue}) in memory to store subproblem results.`
+          : `Stores ${resultValue} into ${targetVar} based on previously computed table values.`,
+      subtitle: `${targetVar} = ${resultValue}`,
+      narration:
+        operation === 'matrix_alloc'
+          ? `Here we allocate a ${resultValue} table named ${targetVar} to store intermediate results.`
+          : `Now we store ${resultValue} in ${targetVar}.`,
+      visualEvent: `Table (${targetVar})`,
+    };
+  }
+
   if (operation === 'heap_alloc' || operation === 'heap_write' || operation === 'heap_free') {
     if (lang === 'bn') {
       return {
